@@ -41,3 +41,6 @@
 
 # Auditable SBOM check
 /tasks/scripts/verify-image-sbom.sh @ai-openshell/maintainers
+
+# OCI artifact signing
+/tasks/scripts/sign-oci-artifacts.sh @ai-openshell/maintainers
