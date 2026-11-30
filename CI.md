@@ -534,6 +534,8 @@ resolve to the same qualified candidate. A retry rebuilds, then publishes only w
 is missing: it keeps published Quay version tags, Helm charts, GitHub Release assets,
 and npm versions. Automatic snap publishing is disabled pending migration to
 the upcoming packages repository under `ai-openshell`.
+`sign-oci-artifacts` signs only the images and charts its own run built. If it fails, rerun the failed
+jobs of the run that published them within five days, while its image archives last, or release the next version.
 
 Stable image builds save multi-platform OCI archives as workflow artifacts without
 pushing them. Publication copies those archives, including their attestations,
