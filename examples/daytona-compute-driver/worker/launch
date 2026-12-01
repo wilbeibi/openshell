@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+cd /.openshell/channel/sandbox
+case "$1" in
+    prepare)
+        ip netns add workload
+        ip -n workload link set lo up
+        install -d /etc/netns/workload /run/openshell-supervisor-ca
+        echo 'nameserver 127.0.0.53' >/etc/netns/workload/resolv.conf
+        mount -t tmpfs -o size=4m,uid=1500,gid=1500 tmpfs /run/openshell-supervisor-ca
+        ip netns exec workload sysctl -qw net.ipv4.ip_unprivileged_port_start=0
+        ip -n workload -o link show | awk -F': ' '{print $2}'
+        ;;
+    runtime)
+        chown 1500:1500 bootstrap.json server.crt server.key
+        chmod 600 bootstrap.json server.crt server.key
+        exec ip netns exec workload unshare --pid --fork --mount-proc \
+            setpriv --reuid=1500 --regid=1500 --clear-groups --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs \
+            /opt/daytona/openshell-sandbox --bootstrap "$PWD/bootstrap.json"
+        ;;
+    *) exit 2 ;;
+esac

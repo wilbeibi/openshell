@@ -1,0 +1,16 @@
+[package]
+name = "daytona-launch"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+openshell-core = { git = "https://github.com/ai-openshell/openshell", tag = "v0.1.10", default-features = false, features = ["jwt"] }
+openshell-isolation-interface = { git = "https://github.com/ai-openshell/openshell", tag = "v0.1.10" }
+openshell-sandbox-backend = { git = "https://github.com/ai-openshell/openshell", tag = "v0.1.10" }
+prost = "0.14"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[workspace]

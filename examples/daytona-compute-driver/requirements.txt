@@ -1,0 +1,2 @@
+daytona==2.4.0
+grpcio-tools==1.86.0
