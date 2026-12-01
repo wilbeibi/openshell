@@ -1,0 +1,47 @@
+examples/daytona-compute-driver/tests/restart.py
+  s_403a3643023126::t_35941765353d26 1-197
+examples/daytona-compute-driver/daytona_worker.py
+  s_403a3643023126::t_44bf2f1a5361e3 1-151
+examples/daytona-compute-driver/build_worker.py
+  s_403a3643023126::t_2c5678f31a7a8c 1-33
+examples/daytona-compute-driver/src/main.rs
+  s_403a3643023126::t_41e60e7f1b41e3 1-150
+examples/daytona-compute-driver/session.py
+  s_403a3643023126::t_d2c42064ec298c 1-48
+examples/daytona-compute-driver/.gitignore
+  s_403a3643023126::t_0784fe02cde5d5 1-5
+examples/daytona-compute-driver/worker/Dockerfile
+  s_403a3643023126::t_55eba84c6fdfa6 1-7
+examples/daytona-compute-driver/tests/manager_socket.py
+  s_403a3643023126::t_8525206bcafaab 1-46
+examples/daytona-compute-driver/Cargo.toml
+  s_403a3643023126::t_e4634b92e25476 1-16
+examples/daytona-compute-driver/driver.py
+  s_403a3643023126::t_8a96c7aaa48240 1-426
+examples/daytona-compute-driver/Cargo.lock
+  s_403a3643023126::t_99ee53cd575ea9 1-4157
+examples/daytona-compute-driver/worker/launch
+  s_403a3643023126::t_32142208d18214 1-22
+examples/daytona-compute-driver/tests/lost_create.py
+  s_403a3643023126::t_dcd3ef288f91b9 1-161
+examples/daytona-compute-driver/requirements.txt
+  s_403a3643023126::t_9e0282d9d01ffc 1-2
+examples/daytona-compute-driver/README.md
+  s_403a3643023126::t_ea517b9faf9003 1-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2929faab931ecddc9b43303bbc7ca00861817757",
+  "prompts": {},
+  "sessions": {
+    "s_403a3643023126": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22eac-2ac7-7bc1-b36f-546d2ba97e3e",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
