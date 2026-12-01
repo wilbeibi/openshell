@@ -62,11 +62,11 @@ def session_listens(path):
 
 def observed(path):
     row = pb.DriverSandbox.FromString((path / "sandbox.pb").read_bytes())
-    if not (path / "worker.sock").is_socket() or not session_listens(
-        path / "health.sock"
-    ):
-        condition = row.status.conditions[0]
+    condition = row.status.conditions[0]
+    if not (path / "worker.sock").is_socket():
         condition.status, condition.reason = "False", "SessionUnavailable"
+    elif not session_listens(path / "health.sock"):
+        condition.status, condition.reason = "False", "SupervisorNotConnected"
     return row
 
 
@@ -344,7 +344,6 @@ class Driver(rpc.ComputeDriverServicer):
         path = task_dir(req.sandbox_id)
         with self.lock_for(path):
             if not path.exists():
-                path.with_suffix(".deleted").touch(mode=0o600)
                 return pb.DeleteSandboxResponse(deleted=False)
             try:
                 stop_task(path)

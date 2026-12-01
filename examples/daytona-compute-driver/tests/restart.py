@@ -32,6 +32,11 @@ network_policies:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gateway")
+    parser.add_argument(
+        "--restart-gateway",
+        metavar="SCRIPT",
+        help="restart the dedicated test gateway and return when its API is available",
+    )
     args = parser.parse_args()
     name = "dt-" + uuid.uuid4().hex[:12]
     state = Path(os.environ["DAYTONA_DRIVER_STATE"]).resolve()
@@ -171,6 +176,28 @@ def main():
         print(
             f"same worker {after[0]}, supervisor PID {after[1]}, counter {count} -> {progress}; GET 200 and POST 403 before and after"
         )
+        if args.restart_gateway:
+            subprocess.run([args.restart_gateway], check=True, timeout=60)
+            # Ready may still be stored while the previous gateway replica's
+            # lease expires. Wait for a fresh command over the replacement.
+            deadline = time.monotonic() + 90
+            while True:
+                try:
+                    resumed = int(inside("cat", "/sandbox/counter"))
+                    break
+                except subprocess.CalledProcessError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(1)
+            assert any(
+                line.split()[:1] == [name] and line.split()[-1] == "Ready"
+                for line in cli("sandbox", "list").splitlines()
+            )
+            assert placement(task_id) == before
+            assert resumed > progress, (progress, resumed)
+            print(
+                f"gateway restarted: same worker and supervisor, counter {progress} -> {resumed}"
+            )
     finally:
         if driver.poll() is not None:
             driver = start()

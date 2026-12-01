@@ -98,6 +98,11 @@ def exercise(gateway, fault):
     create = pb.CreateSandboxRequest(sandbox=pb.DriverSandbox(id=a))
     (fault / "drop").touch()
     with driver() as stub:
+        unknown = str(uuid.uuid4())
+        assert not stub.DeleteSandbox(
+            pb.DeleteSandboxRequest(sandbox_id=unknown), timeout=10
+        ).deleted
+        assert not (state / (unknown + ".deleted")).exists()
         expect(grpc.StatusCode.UNAVAILABLE, stub.CreateSandbox, create)
         assert (fault / "allocated").read_text()
         expect(grpc.StatusCode.UNAVAILABLE, stub.CreateSandbox, create)

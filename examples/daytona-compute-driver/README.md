@@ -14,9 +14,9 @@ An external compute driver for OpenShell v0.1.10. Each task gets one Daytona v2 
 
 Restarting the persistent Daytona control VM changed its Linux boot ID. The worker VM kept its ID and boot ID. In one run the worker counter advanced from 14 to 26 before the worker detected the broken channel and froze the shell. After clearing the stale test transport socket, a fresh supervisor reached the worker about 14 seconds into its 30-second recovery window. The worker rejected the attach because the generation was bound to the original supervisor process. The workload terminated when the deadline expired. Existing credentials and a fast reboot were insufficient.
 
-OpenShell v0.1.10 implements gateway-signed takeover for a replacement in the shared Kubernetes supervisor pool. Its dedicated supervisor starts without a takeover grant. Driver-only restart remains the verified continuity guarantee for this topology. [OpenShell recovery contract](https://github.com/ai-openshell/openshell/blob/v0.1.10/docs/about/architecture.mdx) · [Dedicated supervisor launch](https://github.com/ai-openshell/openshell/blob/v0.1.10/crates/openshell-supervisor/src/main.rs#L746)
+OpenShell v0.1.10 implements gateway-signed takeover for a replacement in the shared Kubernetes supervisor pool. Its dedicated supervisor starts without a takeover grant. A driver restart keeps the dedicated supervisor running. [OpenShell recovery contract](https://github.com/ai-openshell/openshell/blob/v0.1.10/docs/about/architecture.mdx) · [Dedicated supervisor launch](https://github.com/ai-openshell/openshell/blob/v0.1.10/crates/openshell-supervisor/src/main.rs#L746)
 
-A separate gateway-only SIGKILL left the worker counter advancing through the Daytona SDK. The gateway reported `Error / SessionUnavailable` during the observation, so CLI continuity across a gateway restart is also unverified.
+After a gateway-only SIGKILL, the supervisor temporarily loses its session. The driver reports `SupervisorNotConnected` while its health socket is unavailable. In the live test, the replacement gateway returned to Ready and executed a command on the original worker with the same supervisor PID. A stored Ready status can appear before the new replica can relay commands.
 
 Deleting a task still needs to release its worker. On a persistent control disk, the dead manager can leave a Unix socket pathname behind. For newly created tasks the driver records the kernel boot ID before launching the manager. On delete it contacts a reachable manager. A refused connection and a different recorded boot ID allow remote worker deletion to proceed. A delete against the original driver left the VM started. With boot evidence recorded at launch, the same CLI deletion after a real reboot removed the gateway entry and the VM reached `destroyed`. If boot evidence is missing or still matches and the socket refuses the connection, the driver preserves the task record for investigation or retry.
 
@@ -62,6 +62,8 @@ Use a dedicated empty test deployment. Keep the gateway running, stop its driver
 python tests/restart.py YOUR_TEST_GATEWAY
 ```
 
+To exercise gateway recovery too, append `--restart-gateway /absolute/path/to/script`. The script restarts the test gateway against the same database and credentials and returns when its API is available. The test waits for a fresh CLI command to succeed on the original worker.
+
 Use the same test deployment for the lost-create regression. It drops the worker helper's reply after Daytona allocates a VM, retries the same task ID, kills the driver and holds the recovery lookup open. During that lookup it creates a second task through the gateway and runs a command inside it. Finally it releases the lookup and checks deletion.
 
 ```sh
@@ -70,7 +72,7 @@ python tests/lost_create.py YOUR_TEST_GATEWAY
 
 ## Scope
 
-Each task's supervisor and transport run under a per-task supervisord. A service manager that kills the driver's entire cgroup can take them down together. Shared Unix-account isolation across mutually untrusted tenants and preview credential renewal remain open. An uncertain create keeps its lease. The driver never submits another allocation for that task ID. A delete or startup cleanup can recover the VM ID from its name, region and ownership labels. An empty search leaves deletion pending. If the create never reached Daytona, or the VM timed out before discovery, the operator must reconcile the retained record. Workers have a 30-minute delete timeout. State includes live session credentials and must stay private.
+Each task's supervisor and transport run under a per-task supervisord. A service manager that kills the driver's entire cgroup can take them down together. Shared Unix-account isolation across mutually untrusted tenants and preview credential renewal remain open. An uncertain create keeps its lease. The driver never submits another allocation for that task ID. A delete or startup cleanup can recover the VM ID from its name, region and ownership labels. An empty search leaves deletion pending. The gateway on this branch finishes checking other missing sandboxes before returning that lookup error. This sweep change requires building the gateway from this branch. If the create never reached Daytona, or the VM timed out before discovery, the operator must reconcile the retained record. Workers have a 30-minute delete timeout. State includes live session credentials and must stay private.
 
 The image fixes the workload identity at UID/GID 1500. The driver supports create, inspect, watch and delete. Suspend, resume, custom sizing and deployments with mixed OpenShell versions are outside this trial. The worker runtime also reported that a cgroup PID limit was unavailable.
 
