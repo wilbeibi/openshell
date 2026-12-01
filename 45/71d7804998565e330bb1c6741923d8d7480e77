@@ -1,0 +1,19 @@
+crates/openshell-server/src/compute/mod.rs
+  s_403a3643023126::t_e323bd025f551c 5534,5549-5554,5557-5559,9558,9898-9901,16102-16129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4571d7804998565e330bb1c6741923d8d7480e77",
+  "prompts": {},
+  "sessions": {
+    "s_403a3643023126": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22eac-2ac7-7bc1-b36f-546d2ba97e3e",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
